@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>База Signalmen</title>
+<meta name="claude:search" content="Яркое голубое 3D-лобби с серыми деталями для игры в жанре tower defense по сериалу Sakadung Apple. Игрок-Signalman бегает и прыгает по ангару с дверными нишами, колоннами, трубами и потолочными лампами, есть мост второго этажа и лестницы. Игра всегда в горизонтальной ориентации. Огромная голова Титана следит за игроком.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="База Signalmen">
+<style>
+:root{--ui:rgba(255,255,255,.22);--edge:rgba(255,255,255,.85);box-sizing:border-box}
+html,body{height:100%;margin:0;background:#86b8ee;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{position:fixed;top:0;left:0;transform-origin:0 0;overflow:hidden}
+#vp{position:fixed;left:0;top:0;width:100%;height:100%;visibility:hidden;pointer-events:none}
+canvas{display:block}
+#jump{position:absolute;right:36px;bottom:28px;width:84px;height:84px;border-radius:50%;background:var(--ui);border:2px solid var(--edge);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);font-size:15px;display:flex;align-items:center;justify-content:center}
+#jump:active{background:rgba(255,255,255,.45)}
+</style>
+</head>
+<body>
+<div id="vp"></div>
+<div id="app"><div id="jump">Прыжок</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,scene=new T.Scene(),app=document.getElementById('app'),vp=document.getElementById('vp');
+scene.background=new T.Color(0x86b8ee);scene.fog=new T.Fog(0x86b8ee,60,150);
+const cam=new T.PerspectiveCamera(70,1,.5,250);
+const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));app.insertBefore(ren.domElement,app.firstChild);
+// Always landscape: a portrait screen shows the game rotated by 90 degrees
+let W=1,H=1,rot=false,VW=0,VH=0;
+function fit(){const vw=vp.offsetWidth,vh=vp.offsetHeight;if(!vw||(vw==VW&&vh==VH))return;VW=vw;VH=vh;rot=vh>vw;W=rot?vh:vw;H=rot?vw:vh;
+ app.style.width=W+'px';app.style.height=H+'px';app.style.left=rot?vw+'px':'0px';app.style.transform=rot?'rotate(90deg)':'none';
+ ren.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()}
+addEventListener('resize',fit);setInterval(fit,400);fit();
+const L=t=>rot?{x:t.clientY,y:VW-t.clientX}:{x:t.clientX,y:t.clientY};
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
+const box=(w,h,d,m,x,y,z,p)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x||0,y||0,z||0);(p||scene).add(o);return o};
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
+scene.add(new T.AmbientLight(0xffffff,.55));scene.add(new T.HemisphereLight(0xe8f4ff,0x6f8fb8,.45));
+const sun=new T.DirectionalLight(0xffffff,.55);sun.position.set(15,40,25);scene.add(sun);
+
+
+// ---- Hangar: bright blue with gray details ----
+const fT=cv(256,256,x=>{x.fillStyle='#3d86cf';x.fillRect(0,0,256,256);x.strokeStyle='#2d649f';x.lineWidth=4;x.strokeRect(2,2,252,252);x.fillStyle='#8c97a6';for(let i=0;i<8;i++)x.fillRect(40,40+i*20,70,9)});fT.repeat.set(14,14);
+const wT=cv(128,128,x=>{x.fillStyle='#3a7fc8';x.fillRect(0,0,128,128);x.strokeStyle='#8794a5';x.lineWidth=3;x.strokeRect(2,2,124,124);x.strokeRect(14,14,100,100)});wT.repeat.set(8,3);
+const hT=cv(64,64,x=>{x.fillStyle='#b8922a';x.fillRect(0,0,64,64);x.strokeStyle='#222';x.lineWidth=10;for(let i=-1;i<4;i++){x.beginPath();x.moveTo(i*24,64);x.lineTo(i*24+40,0);x.stroke()}});hT.repeat.set(24,1);
+const gT=cv(64,64,x=>{x.fillStyle='#1b2431';x.fillRect(0,0,64,64);x.fillStyle='#3b4a5f';for(let i=0;i<10;i++)x.fillRect(0,i*6.4+1,64,3)});
+const wm=M(0xffffff,{map:wT}),hm=M(0xffffff,{map:hT}),grm=M(0xffffff,{map:gT}),lamp=M(0xb5efff,{emissive:0x4fd2ff,emissiveIntensity:1.5}),lampW=M(0xffffff,{emissive:0xe2f6ff,emissiveIntensity:1.3});
+const gray=M(0x7f8b9b,{metalness:.3}),navy=M(0x2a5fa6),pale=M(0x9db4d0),dkm=M(0x1c2430,{metalness:.4});
+box(70,1,70,M(0xffffff,{map:fT}),0,-.5,0);box(70,1,70,M(0x6f7f94),0,24.5,0);
+// walls: each wall is built in local coordinates (z = into the room)
+[[0,-34.5,0],[0,34.5,Math.PI],[-34.5,0,Math.PI/2],[34.5,0,-Math.PI/2]].forEach(([x,z,ry])=>{
+ const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+ box(70,24,1,wm,0,12,-.5,g);box(68,8,.3,pale,0,19.6,.15,g);
+ box(70,.9,.6,gray,0,15.3,.3,g);box(70,.25,.2,lamp,0,14.7,.65,g);box(70,.8,.4,hm,0,.4,.2,g);
+ [-24,-8,8,24].forEach(dx=>{box(8,9.5,1.2,gray,dx,4.75,.6,g);box(6,7.6,.3,grm,dx,4.2,1.25,g);box(6.4,.3,.3,lamp,dx,9.2,1.3,g);box(7,.5,.2,hm,dx,.5,1.45,g)});
+ [-32,0,32].forEach(px=>{box(1.8,24,1.8,gray,px,12,.9,g);box(2.4,1.6,2,dkm,px,.8,1,g);box(.4,3.5,.2,lamp,px,6.5,1.85,g)});
+ [-16,16].forEach(bx=>{box(8,11,1.7,navy,bx,5.5,.85,g);box(8.6,.6,2,gray,bx,11.3,1,g);box(5,.3,.2,lamp,bx,9,1.75,g);box(5,.3,.2,lamp,bx,3,1.75,g)});
+ [[18,.4],[19.4,.3]].forEach(([py,r])=>{const c=new T.Mesh(new T.CylinderGeometry(r,r,70,10),gray);c.rotation.z=Math.PI/2;c.position.set(0,py,.5);g.add(c)})});
+[-24,-8,8,24].forEach(i=>{box(2,.2,56,lampW,i,23.9,0);box(70,.7,1.2,gray,0,23.65,i)});
+const pad=new T.Mesh(new T.CylinderGeometry(4,4,.06,40),gray);pad.position.y=.03;scene.add(pad);
+const pr=new T.Mesh(new T.TorusGeometry(4,.08,6,40),lamp);pr.rotation.x=Math.PI/2;pr.position.y=.08;scene.add(pr);
+
+// ---- Second floor (bridge ring) and stairs ----
+const TOP=5,H2=19,R=[[-33,-33,33,-H2,TOP],[-33,H2,33,33,TOP],[-33,-H2,-H2,H2,TOP],[H2,-H2,33,H2,TOP]],dm=M(0x8fa3bd,{metalness:.2,roughness:.5});
+R.forEach(r=>box(r[2]-r[0],.6,r[3]-r[1],dm,(r[0]+r[2])/2,TOP-.3,(r[1]+r[3])/2));
+[[0,-H2+.3,40,.6],[0,H2-.3,40,.6]].forEach(a=>box(a[2],.15,a[3],hm,a[0],TOP+.08,a[1]));
+[[-H2+.3,0],[H2-.3,0]].forEach(a=>box(.6,.15,38,hm,a[0],TOP+.08,a[1]));
+const PIL=[];
+for(let i=-30;i<=30;i+=12)for(let j=-30;j<=30;j+=12){if(Math.abs(i)<H2-2&&Math.abs(j)<H2-2)continue;box(1.3,TOP-.6,1.3,gray,i,(TOP-.6)/2,j);PIL.push({x:i,z:j})}
+const ST=[];
+[[0,-1],[0,1],[-1,0],[1,0]].forEach(([ox,oz])=>{
+ const s={sx:ox*H2-ox*10,sz:oz*H2-oz*10,ox,oz};ST.push(s);
+ const g=new T.Group();g.position.set(s.sx,0,s.sz);g.rotation.y=Math.atan2(ox,oz);scene.add(g);
+ for(let i=0;i<10;i++){const h=.5*(i+1);box(6,h,1,dm,0,h/2,i+.5,g)}});
+function surf(x,z,y){let b=0;
+ for(const r of R)if(x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]&&r[4]<=y+.7&&r[4]>b)b=r[4];
+ for(const s of ST){const dx=x-s.sx,dz=z-s.sz,t=(dx*s.ox+dz*s.oz)/10,u=-dx*s.oz+dz*s.ox;
+  if(t>=0&&t<=1&&Math.abs(u)<3){const h=Math.min(TOP,5*t+.25);if(h<=y+.7&&h>b)b=h}}return b}
+
+// ---- Signalman head: lens, blue eye, 3 clusters of dark plates ----
+const gl=cv(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(200,245,255,1)');g.addColorStop(.3,'rgba(70,195,255,.55)');g.addColorStop(1,'rgba(70,195,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
+const eT=cv(128,128,x=>{x.fillStyle='#0f1318';x.fillRect(0,0,128,128);const g=x.createRadialGradient(64,64,0,64,64,52);g.addColorStop(0,'#f2feff');g.addColorStop(.28,'#a2ecff');g.addColorStop(.55,'#35b4ff');g.addColorStop(.8,'#1a5f9e');g.addColorStop(1,'#0f1318');x.fillStyle=g;x.fillRect(0,0,128,128)});
+function mkHead(){
+ const h=new T.Group(),gm=M(0x55585d,{metalness:.6,roughness:.45}),dk=M(0x2a2d32,{metalness:.5}),rock=M(0x45474b,{roughness:.9,metalness:.2,flatShading:true});
+ const lens=new T.Mesh(new T.CylinderGeometry(.3,.3,.24,32),gm);lens.rotation.x=Math.PI/2;lens.position.z=.1;h.add(lens);
+ const ring=new T.Mesh(new T.TorusGeometry(.3,.05,10,32),dk);ring.position.z=.24;h.add(ring);
+ const eye=new T.Mesh(new T.CircleGeometry(.25,40),new T.MeshBasicMaterial({map:eT,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));eye.position.z=.26;h.add(eye);
+ const sp=new T.Sprite(new T.SpriteMaterial({map:gl,blending:T.AdditiveBlending,depthWrite:false,opacity:.7}));sp.scale.set(1,1,1);sp.position.z=.45;h.add(sp);
+ const bk=new T.Mesh(new T.CylinderGeometry(.34,.3,.2,20),dk);bk.rotation.x=Math.PI/2;bk.position.z=-.2;h.add(bk);
+ [80,-18,198].forEach((deg,ci)=>{
+  const pv=new T.Group();pv.rotation.z=(deg-90)*Math.PI/180;h.add(pv);
+  [[0,1],[.5,.72],[-.5,.66]].forEach(([r,k],j)=>{
+   const q=new T.Group();q.rotation.z=r;pv.add(q);
+   const w=k*(1+.15*Math.sin(ci*3+j)),s=new T.Shape();
+   s.moveTo(-.26*w,0);s.lineTo(.24*w,.02);s.lineTo(.34*w,.5*k);s.lineTo(.04*w,.72*k);s.lineTo(-.3*w,.46*k);
+   const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1}),rock);
+   m.position.set(0,.4,-.2-j*.04);m.rotation.x=-.45;q.add(m)})});
+ return h}
+
+// ---- Signalman body ----
+function sig(){
+ const g=new T.Group(),coat=M(0x16191e,{roughness:.9,metalness:0}),dark=M(0x0b0d10),shirt=M(0xf1f4f8,{metalness:0,roughness:.9});
+ const body=new T.Group();g.add(body);
+ const hip=x=>{const p=new T.Group();p.position.set(x,1.05,0);box(.28,1.05,.32,coat,0,-.52,0,p);box(.3,.12,.46,dark,0,-1.04,.06,p);body.add(p);return p};
+ const L2=hip(-.2),R2=hip(.2);
+ box(.78,1.0,.44,coat,0,1.55,0,body);box(.84,.78,.48,coat,0,.95,0,body);
+ box(.3,.62,.05,shirt,0,1.78,.23,body);
+ [-1,1].forEach(k=>{const lp=box(.2,.7,.06,coat,k*.19,1.75,.245,body);lp.rotation.z=-k*.22});
+ box(.09,.58,.04,dark,0,1.74,.27,body);
+ box(.34,.1,.2,shirt,0,2.1,0,body);box(.1,.3,.1,dark,0,2.25,0,body);
+ const arm=x=>{const p=new T.Group();p.position.set(x,2.0,0);box(.24,.95,.28,coat,0,-.45,0,p);box(.26,.08,.3,shirt,0,-.93,0,p);box(.2,.26,.22,dark,0,-1.05,0,p);body.add(p);return p};
+ const AL=arm(-.52),AR=arm(.52);
+ const head=mkHead();head.scale.setScalar(.75);head.position.y=2.6;body.add(head);
+ return{g,L:L2,R:R2,AL,AR,head,body,t:0}}
+const lp=(o,v,k)=>{o.rotation.x+=(v-o.rotation.x)*k};
+function anim(s,dt,sp,air){
+ s.t+=dt*(6+sp*6);const k=Math.min(1,dt*14),w=Math.sin(s.t)*Math.min(sp,1)*.9;
+ if(air){lp(s.L,.7,k);lp(s.R,-.3,k);lp(s.AL,-.2,k);lp(s.AR,.2,k);s.body.position.y*=.8;return}
+ lp(s.L,w,k);lp(s.R,-w,k);lp(s.AL,-w*.8,k);lp(s.AR,w*.8,k);
+ s.body.position.y=Math.abs(Math.sin(s.t))*.07*Math.min(sp,1)}
+
+// ---- Titan head, west side ----
+const ti=mkHead();ti.scale.setScalar(7);ti.position.set(-24,15,0);scene.add(ti);
+
+// ---- Player and controls ----
+const P=sig();scene.add(P.g);
+const pl={vy:0,gr:true,face:0};
+let yaw=Math.PI/2,pitch=.4,mv={x:0,y:0},jumpReq=false;const DIST=9;
+const keys={};
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='Space')jumpReq=true});addEventListener('keyup',e=>keys[e.code]=0);
+let drag=false;app.addEventListener('mousedown',()=>drag=true);addEventListener('mouseup',()=>drag=false);
+addEventListener('mousemove',e=>{if(drag){yaw-=e.movementX*.006;pitch=Math.min(1.3,Math.max(-.3,pitch+e.movementY*.005))}});
+const tc={},jb=document.getElementById('jump');
+jb.addEventListener('touchstart',e=>{e.preventDefault();jumpReq=true},{passive:false});
+document.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(t.target===jb)continue;const q=L(t);tc[t.identifier]={sx:q.x,sy:q.y,x:q.x,y:q.y,px:q.x,py:q.y,role:q.x<W*.45?'m':'l'}}e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{
+ for(const t of e.changedTouches){const c=tc[t.identifier];if(!c)continue;const q=L(t);c.x=q.x;c.y=q.y;
+  if(c.role=='m'){const jx=(c.x-c.sx)/55,jy=(c.y-c.sy)/55,l=Math.hypot(jx,jy);mv=l<.15?{x:0,y:0}:{x:jx/Math.max(1,l),y:jy/Math.max(1,l)}}
+  else{yaw-=(c.x-c.px)*.006;pitch=Math.min(1.3,Math.max(-.3,pitch+(c.y-c.py)*.005))}
+  c.px=c.x;c.py=c.y}
+ e.preventDefault()},{passive:false});
+const endT=e=>{for(const t of e.changedTouches){if(tc[t.identifier]&&tc[t.identifier].role=='m')mv={x:0,y:0};delete tc[t.identifier]}};
+document.addEventListener('touchend',endT);document.addEventListener('touchcancel',endT);
+
+// ---- Loop ----
+const clk=new T.Clock(),tmp=new T.Object3D(),v3=new T.Vector3();
+function loop(){
+ requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05);
+ let ix=mv.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=mv.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+ const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
+ const sy=Math.sin(yaw),cy=Math.cos(yaw),wx=ix*cy+iy*sy,wz=-ix*sy+iy*cy,spd=Math.min(1,Math.hypot(ix,iy));
+ const p=P.g.position;p.x=Math.max(-32.5,Math.min(32.5,p.x+wx*9*dt));p.z=Math.max(-32.5,Math.min(32.5,p.z+wz*9*dt));
+ // solid structures: pillars under the bridge and the sides of the stairs
+ if(p.y<TOP-1)PIL.forEach(c=>{const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz);if(d<1.15){const k=1.15/(d||1);p.x=c.x+dx*k;p.z=c.z+dz*k}});
+ ST.forEach(s=>{const dx=p.x-s.sx,dz=p.z-s.sz,t=(dx*s.ox+dz*s.oz)/10,u=-dx*s.oz+dz*s.ox;
+  if(t>=0&&t<=1&&Math.abs(u)<3.45&&p.y<Math.min(TOP,5*t+.25)-.9){const uu=(u<0?-1:1)*3.45;p.x=s.sx+s.ox*t*10-s.oz*uu;p.z=s.sz+s.oz*t*10+s.ox*uu}});
+ if(spd>.05){const a=Math.atan2(wx,wz);let da=a-pl.face;da=Math.atan2(Math.sin(da),Math.cos(da));pl.face+=da*Math.min(1,dt*12);P.g.rotation.y=pl.face}
+ const gy=surf(p.x,p.z,p.y);
+ if(jumpReq&&pl.gr){pl.vy=8.5;pl.gr=false}jumpReq=false;
+ if(pl.gr&&p.y-gy<.6&&p.y>=gy-.01){p.y=gy;pl.vy=0}
+ else{pl.gr=false;const py=p.y;pl.vy-=22*dt;p.y+=pl.vy*dt;const g2=surf(p.x,p.z,py);if(p.y<=g2&&pl.vy<=0){p.y=g2;pl.vy=0;pl.gr=true}}
+ anim(P,dt,spd,!pl.gr);
+ tmp.position.copy(ti.position);tmp.lookAt(p.x,p.y+1.8,p.z);ti.quaternion.slerp(tmp.quaternion,Math.min(1,dt*2.5));
+ const hy=p.y+2.5;v3.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+ cam.position.set(p.x+v3.x*DIST,Math.max(.5,hy+v3.y*DIST),p.z+v3.z*DIST);cam.lookAt(p.x,hy-.3,p.z);
+ ren.render(scene,cam)}
+loop();
+</script>
+</body>
+</html>

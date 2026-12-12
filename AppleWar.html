@@ -26,7 +26,7 @@ canvas{display:block}
 <script>
 const T=THREE,scene=new T.Scene(),app=document.getElementById('app'),vp=document.getElementById('vp');
 scene.background=new T.Color(0xaab4c0);scene.fog=new T.Fog(0xaab4c0,60,150);
-const cam=new T.PerspectiveCamera(70,1,.2,250);
+const cam=new T.PerspectiveCamera(70,1,.5,250);
 const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));app.insertBefore(ren.domElement,app.firstChild);
 // Always landscape: a portrait screen shows the game rotated by 90 degrees
 let W=1,H=1,rot=false,lr=null;
@@ -41,7 +41,7 @@ const L=t=>rot?{x:t.clientY,y:H-t.clientX}:{x:t.clientX,y:t.clientY};
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.1},o||{}));
 const box=(w,h,d,m,x,y,z,p)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x||0,y||0,z||0);(p||scene).add(o);return o};
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
-scene.add(new T.AmbientLight(0xffffff,.55));scene.add(new T.HemisphereLight(0xb8e0ff,0x6f8fb8,.55));
+scene.add(new T.AmbientLight(0xffffff,.55));scene.add(new T.HemisphereLight(0xe6ebf2,0x9097a1,.55));
 const sun=new T.DirectionalLight(0xffffff,.55);sun.position.set(15,40,25);scene.add(sun);
 
 
@@ -54,7 +54,7 @@ box(70,1,70,M(0x929ba7),0,-.5,0);box(70,1,70,M(0x8a9fb5,{emissive:0x2f78b5,emiss
  const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
  box(70,24,1,wm,0,12,-.5,g);box(68,8,.3,pale,0,19.6,.15,g);
  box(70,.9,.6,gray,0,15.3,.3,g);box(70,.25,.2,lamp,0,14.7,.65,g);
- [-32,0,32].forEach(px=>{box(1.8,24,1.8,gray,px,12,.9,g);box(2.4,1.6,2,dkm,px,.8,1,g);box(.4,3.5,.2,lamp,px,6.5,1.85,g)});
+  [-32,0,32].forEach(px=>{box(1.8,24,1.8,gray,px,12,.9,g);box(2.4,1.6,2,dkm,px,.8,1,g);box(.4,24,.25,lamp,px,12,1.925,g)});
  [[18,.4],[19.4,.3]].forEach(([py,r])=>{const c=new T.Mesh(new T.CylinderGeometry(r,r,70,10),gray);c.rotation.z=Math.PI/2;c.position.set(0,py,.5);g.add(c)})});
 [-24,-8,8,24].forEach(i=>{box(2,.2,56,lampW,i,23.9,0);box(70,.7,1.2,gray,0,23.65,i)});
 // ---- Second floor (bridge ring) and stairs ----
@@ -83,7 +83,7 @@ function mkHead(){
  const h=new T.Group(),gm=M(0x55585d,{metalness:.6,roughness:.45}),dk=M(0x2a2d32,{metalness:.5}),rock=M(0x45474b,{roughness:.9,metalness:.2,flatShading:true});
  const lens=new T.Mesh(new T.CylinderGeometry(.3,.3,.24,32),gm);lens.rotation.x=Math.PI/2;lens.position.z=.1;h.add(lens);
  const ring=new T.Mesh(new T.TorusGeometry(.3,.05,10,32),dk);ring.position.z=.24;h.add(ring);
- const eye=new T.Mesh(new T.CircleGeometry(.25,40),new T.MeshBasicMaterial({map:eT,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));eye.position.z=.26;h.add(eye);
+  const eye=new T.Mesh(new T.CircleGeometry(.25,40),new T.MeshBasicMaterial({map:eT}));eye.position.z=.3;h.add(eye);
  const sp=new T.Sprite(new T.SpriteMaterial({map:gl,blending:T.AdditiveBlending,depthWrite:false,opacity:.7}));sp.scale.set(1,1,1);sp.position.z=.45;h.add(sp);
  const bk=new T.Mesh(new T.CylinderGeometry(.34,.3,.2,20),dk);bk.rotation.x=Math.PI/2;bk.position.z=-.2;h.add(bk);
  [80,-18,198].forEach((deg,ci)=>{

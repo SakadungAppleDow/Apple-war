@@ -85,6 +85,7 @@ function mkHead(){
  const lens=new T.Mesh(new T.CylinderGeometry(.3,.3,.24,32),gm);lens.rotation.x=Math.PI/2;lens.position.z=.1;h.add(lens);
  const ring=new T.Mesh(new T.TorusGeometry(.3,.05,10,32),dk);ring.position.z=.24;h.add(ring);
   [[0,.1,0xd8f8ff],[.1,.17,0x59c8ff],[.17,.25,0x1f6aa8]].forEach(([a,b,c])=>{const e=new T.Mesh(a?new T.RingGeometry(a,b,40):new T.CircleGeometry(b,40),new T.MeshBasicMaterial({color:c}));e.position.z=.3;h.add(e)});
+  for(let i=0;i<10;i++){const g=new T.Mesh(new T.CircleGeometry(.26+i*.04,32),new T.MeshBasicMaterial({color:0x4fc8ff,transparent:true,opacity:.07,depthWrite:false}));g.position.z=.295;h.add(g)}
   const nk=new T.Mesh(new T.BoxGeometry(.2,.45,.2),gm);nk.position.set(0,-.3,-.15);h.add(nk);
  const bk=new T.Mesh(new T.CylinderGeometry(.34,.3,.2,20),dk);bk.rotation.x=Math.PI/2;bk.position.z=-.2;h.add(bk);
  [80,-18,198].forEach((deg,ci)=>{

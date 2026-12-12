@@ -93,7 +93,7 @@ function mkHead(){
    const w=k*(1+.15*Math.sin(ci*3+j)),s=new T.Shape();
    s.moveTo(-.26*w,0);s.lineTo(.24*w,.02);s.lineTo(.34*w,.5*k);s.lineTo(.04*w,.72*k);s.lineTo(-.3*w,.46*k);
    const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1}),rock);
-   m.position.set(0,.4,-.2-j*.04);m.rotation.x=-.45;q.add(m)})});
+      m.position.set(0,.4,-.2-j*.04);m.rotation.x=-.45;q.add(m);const rd=new T.Mesh(new T.BoxGeometry(.09,.5,.07),gm);rd.position.set(0,.28,-.2-j*.04);q.add(rd)})});
  return h}
 
 // ---- Signalman body ----
@@ -165,8 +165,8 @@ function loop(){
  const hy=p.y+2.5;v3.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
  // camera comes closer instead of going through walls, bridge or floor
  from.set(p.x,hy,p.z);ray.set(from,v3);ray.far=DIST+.8;const hit=ray.intersectObjects(SOLID)[0];
- const want=hit?Math.max(.8,hit.distance-.8):DIST;dist=want<dist?want:dist+(want-dist)*Math.min(1,dt*5);
- cam.position.copy(from).addScaledVector(v3,dist);cam.position.y=Math.max(.4,cam.position.y);cam.lookAt(p.x,hy-.3,p.z);P.g.visible=dist>1.6;
+  const want=hit?Math.max(1.3,hit.distance-.5):DIST;dist=want<dist?want:dist+(want-dist)*Math.min(1,dt*5);
+  cam.position.copy(from).addScaledVector(v3,dist);cam.position.y=Math.max(.4,cam.position.y);cam.lookAt(p.x,hy-.3,p.z);
  ren.render(scene,cam)}
 loop();
 </script>

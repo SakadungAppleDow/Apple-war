@@ -48,7 +48,7 @@ const sun=new T.DirectionalLight(0xffffff,.55);sun.position.set(15,40,25);scene.
 // ---- Hangar: bright blue with gray details ----
 const wm=M(0x8a939f),lamp=M(0xb5efff,{emissive:0x4fd2ff,emissiveIntensity:1.5}),lampW=M(0xd6f0ff,{emissive:0x6cc4ff,emissiveIntensity:.8});
 const gray=M(0x6e7986,{metalness:.3}),navy=M(0x566373),pale=M(0xa3adb8),dkm=M(0x1c2430,{metalness:.4});
-box(70,1,70,M(0x929ba7),0,-.5,0);box(70,1,70,M(0x8a9fb5,{emissive:0x2f78b5,emissiveIntensity:.35}),0,24.5,0);
+ box(70,1,70,M(0x929ba7),0,-.5,0);box(70,1,70,M(0x8a939f),0,24.5,0);box(70,.02,70,new T.MeshBasicMaterial({color:0x878e98}),0,23.99,0);
 // walls: each wall is built in local coordinates (z = into the room)
 [[0,-34.5,0],[0,34.5,Math.PI],[-34.5,0,Math.PI/2],[34.5,0,-Math.PI/2]].forEach(([x,z,ry])=>{
  const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
@@ -83,7 +83,7 @@ function mkHead(){
  const h=new T.Group(),gm=M(0x55585d,{metalness:.6,roughness:.45}),dk=M(0x2a2d32,{metalness:.5}),rock=M(0x45474b,{roughness:.9,metalness:.2,flatShading:true});
  const lens=new T.Mesh(new T.CylinderGeometry(.3,.3,.24,32),gm);lens.rotation.x=Math.PI/2;lens.position.z=.1;h.add(lens);
  const ring=new T.Mesh(new T.TorusGeometry(.3,.05,10,32),dk);ring.position.z=.24;h.add(ring);
-  const eye=new T.Mesh(new T.CircleGeometry(.25,40),new T.MeshBasicMaterial({map:eT}));eye.position.z=.3;h.add(eye);
+  [[0,.1,0xd8f8ff],[.1,.17,0x59c8ff],[.17,.25,0x1f6aa8]].forEach(([a,b,c])=>{const e=new T.Mesh(a?new T.RingGeometry(a,b,40):new T.CircleGeometry(b,40),new T.MeshBasicMaterial({color:c}));e.position.z=.3;h.add(e)});
  const sp=new T.Sprite(new T.SpriteMaterial({map:gl,blending:T.AdditiveBlending,depthWrite:false,opacity:.7}));sp.scale.set(1,1,1);sp.position.z=.45;h.add(sp);
  const bk=new T.Mesh(new T.CylinderGeometry(.34,.3,.2,20),dk);bk.rotation.x=Math.PI/2;bk.position.z=-.2;h.add(bk);
  [80,-18,198].forEach((deg,ci)=>{

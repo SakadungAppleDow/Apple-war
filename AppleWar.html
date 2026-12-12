@@ -74,20 +74,24 @@ const E=H2+.65;
 
 // ---- Signalman head: lens, blue eye, 3 clusters of dark plates ----
 function mkHead(){
- const h=new T.Group(),gm=M(0x55585d,{metalness:.6,roughness:.45}),dk=M(0x2a2d32,{metalness:.5}),rock=M(0x45474b,{roughness:.9,metalness:.2,flatShading:true});
- const lens=new T.Mesh(new T.CylinderGeometry(.3,.3,.24,32),gm);lens.rotation.x=Math.PI/2;lens.position.z=.1;h.add(lens);
- const ring=new T.Mesh(new T.TorusGeometry(.3,.05,10,32),dk);ring.position.z=.24;h.add(ring);
- [[0,.1,0xd8f8ff],[.1,.17,0x59c8ff],[.17,.25,0x1f6aa8]].forEach(([a,b,c])=>{const e=new T.Mesh(a?new T.RingGeometry(a,b,40):new T.CircleGeometry(b,40),new T.MeshBasicMaterial({color:c}));e.position.z=.3;h.add(e)});
- const nk=new T.Mesh(new T.BoxGeometry(.2,.45,.2),gm);nk.position.set(0,-.3,-.15);h.add(nk);
- const bk=new T.Mesh(new T.CylinderGeometry(.34,.3,.2,20),dk);bk.rotation.x=Math.PI/2;bk.position.z=-.2;h.add(bk);
- [80,-18,198].forEach((deg,ci)=>{
-  const pv=new T.Group();pv.rotation.z=(deg-90)*Math.PI/180;h.add(pv);
-  [[0,1],[.5,.72],[-.5,.66]].forEach(([r,k],j)=>{
-   const q=new T.Group();q.rotation.z=r;pv.add(q);
-   const w=k*(1+.15*Math.sin(ci*3+j)),s=new T.Shape();
-   s.moveTo(-.26*w,0);s.lineTo(.24*w,.02);s.lineTo(.34*w,.5*k);s.lineTo(.04*w,.72*k);s.lineTo(-.3*w,.46*k);
-   const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1}),rock);
-   m.position.set(0,.4,-.2-j*.04);m.rotation.x=-.45;q.add(m);const rd=new T.Mesh(new T.BoxGeometry(.09,.5,.07),gm);rd.position.set(0,.28,-.2-j*.04);q.add(rd)})});
+ const h=new T.Group();
+ const add=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);h.add(o);return o};
+ const blue=M(0x5f7fe0,{emissive:0x2038a0,emissiveIntensity:.6,roughness:.35});
+ const plate=M(0xd9d4cc,{roughness:.9,metalness:0});
+ // шар, ободок и шея
+ add(new T.SphereGeometry(.4,32,24),blue,0,0,0);
+ add(new T.TorusGeometry(.4,.035,8,40),blue,0,0,0);
+ add(new T.CylinderGeometry(.14,.16,.4,16),blue,0,-.45,0);
+ // глаз
+ add(new T.CircleGeometry(.13,32),new T.MeshBasicMaterial({color:0x6fd8ff}),0,0,.405);
+ add(new T.CircleGeometry(.08,32),new T.MeshBasicMaterial({color:0xe6fcff}),0,0,.41);
+ // две пластины с вырезом сверху
+ const pts=[[.12,-.1],[.6,-.1],[.95,.35],[1.15,.85],[.88,1.18],[.66,1.02],[.45,1.16],[.16,.98]];
+ [-1,1].forEach(k=>{
+  const s=new T.Shape();
+  pts.forEach(([x,y],i)=>i?s.lineTo(k*x,y):s.moveTo(k*x,y));
+  add(new T.ExtrudeGeometry(s,{depth:.08,bevelEnabled:false}),plate,0,0,-.3);
+ });
  return h}
 
 // ---- Signalman body ----
@@ -97,9 +101,10 @@ function sig(){
  const hip=x=>{const p=new T.Group();p.position.set(x,1.05,0);box(.28,1.05,.32,coat,0,-.52,0,p);box(.3,.12,.46,dark,0,-1.04,.06,p);body.add(p);return p};
  const L2=hip(-.2),R2=hip(.2);
  box(.78,1.0,.44,coat,0,1.55,0,body);box(.84,.78,.48,coat,0,.95,0,body);
- box(.3,.62,.05,shirt,0,1.78,.23,body);
- [-1,1].forEach(k=>{const l=box(.2,.7,.06,coat,k*.19,1.75,.245,body);l.rotation.z=-k*.22});
- box(.09,.58,.04,dark,0,1.74,.27,body);
+  const v=new T.Shape();v.moveTo(-.25,2.05);v.lineTo(0,1.38);v.lineTo(.25,2.05);
+ const vm=new T.Mesh(new T.ShapeGeometry(v),shirt);vm.position.z=.226;body.add(vm);
+ box(.08,.07,.03,dark,0,1.9,.245,body);
+ box(.06,.24,.03,dark,0,1.75,.245,body);
  box(.34,.1,.2,shirt,0,2.1,0,body);box(.1,.3,.1,dark,0,2.25,0,body);
  const arm=x=>{const p=new T.Group();p.position.set(x,2.0,0);box(.24,.95,.28,coat,0,-.45,0,p);box(.26,.08,.3,shirt,0,-.93,0,p);box(.2,.26,.22,dark,0,-1.05,0,p);body.add(p);return p};
  const AL=arm(-.52),AR=arm(.52);

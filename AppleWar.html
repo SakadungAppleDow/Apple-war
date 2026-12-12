@@ -44,8 +44,8 @@ const box=(w,h,d,m,x,y,z,p)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.p
 scene.add(new T.AmbientLight(0xffffff,.55));scene.add(new T.HemisphereLight(0xe6ebf2,0x9097a1,.55));
 const sun=new T.DirectionalLight(0xffffff,.55);sun.position.set(15,40,25);scene.add(sun);
 
-// ---- Hangar: blue lamps on walls and pillars, white lamps on the ceiling ----
-const wm=M(0x8a939f),lamp=M(0x1c3f66,{emissive:0x2f7fe8,emissiveIntensity:1.1}),lampW=M(0xe8ebef,{emissive:0xffffff,emissiveIntensity:.85});
+// ---- Hangar ----
+const wm=M(0x8a939f),lamp=M(0x1c3f66,{emissive:0x2f7fe8,emissiveIntensity:1.1}),lampW=M(0xffffff,{emissive:0xffffff,emissiveIntensity:1});
 const gray=M(0x6e7986,{metalness:.3}),pale=M(0xa3adb8);
 box(70,1,70,M(0x929ba7),0,-.5,0);box(70,1,70,M(0x8a939f),0,24.5,0);box(70,.02,70,new T.MeshBasicMaterial({color:0x878e98}),0,23.99,0);
 // walls: each wall is built in local coordinates (z = into the room)
@@ -57,22 +57,38 @@ box(70,1,70,M(0x929ba7),0,-.5,0);box(70,1,70,M(0x8a939f),0,24.5,0);box(70,.02,70
  [[18,.4],[19.4,.3]].forEach(([py,r])=>{const c=new T.Mesh(new T.CylinderGeometry(r,r,70,10),gray);c.rotation.z=Math.PI/2;c.position.set(0,py,.5);g.add(c)})});
 [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{box(2.4,19,2.4,gray,sx*33.3,14.5,sz*33.3);box(.2,19,.4,lamp,sx*31.95,14.5,sz*33.3);box(.4,19,.2,lamp,sx*33.3,14.5,sz*31.95)});
 [-24,-8,8,24].forEach(i=>{box(2,.2,56,lampW,i,23.9,0);box(70,.7,1.2,gray,0,23.65,i)});
-
 // ---- Second floor (bridge ring) and stairs ----
 const TOP=5,H2=19,R=[[-34.5,-34.5,34.5,-H2],[-34.5,H2,34.5,34.5],[-34.5,-H2,-H2,H2],[H2,-H2,34.5,H2]],dm=M(0x98a2ae,{metalness:.2,roughness:.5});
 R.forEach(r=>box(r[2]-r[0],.6,r[3]-r[1],dm,(r[0]+r[2])/2,TOP-.3,(r[1]+r[3])/2));
-[[0,-H2-.6,40,1.2],[0,H2+.6,40,1.2]].forEach(a=>box(a[2],.8,a[3],gray,a[0],4,a[1]));
-[[-H2-.6,0],[H2+.6,0]].forEach(a=>box(1.2,.8,40,gray,a[0],4,a[1]));
+[-H2-.6,H2+.6].forEach(k=>{box(40,.8,1.2,gray,0,4,k);box(1.2,.8,40,gray,k,4,0)});
 const PIL=[];
 const pillar=(x,z)=>{if(PIL.some(c=>c.x===x&&c.z===z))return;box(1.3,TOP-.6,1.3,gray,x,(TOP-.6)/2,z);PIL.push({x,z})};
 for(let i=-30;i<=30;i+=12)for(let j=-30;j<=30;j+=12)if(Math.abs(i)>=H2+1.5||Math.abs(j)>=H2+1.5)pillar(i,j);
 const E=H2+.65;
 [-E,-12,-4.3,4.3,12,E].forEach(k=>[[k,-E],[k,E],[-E,k],[E,k]].forEach(([x,z])=>pillar(x,z)));
+const ST=[];
 [[0,-1],[0,1],[-1,0],[1,0]].forEach(([ox,oz])=>{
- const g=new T.Group();g.position.set(ox*H2-ox*10,0,oz*H2-oz*10);g.rotation.y=Math.atan2(ox,oz);scene.add(g);
- for(let i=0;i<10;i++){const h=.5*(i+1);box(6,h,1,dm,0,h/2,i+.5,g).userData.stair=1}});
+ const s={sx:ox*H2-ox*10,sz:oz*H2-oz*10,ox,oz};ST.push(s);
+ const g=new T.Group();g.position.set(s.sx,0,s.sz);g.rotation.y=Math.atan2(ox,oz);scene.add(g);
+ for(let i=0;i<10;i++){const h=.5*(i+1);box(6,h,1,dm,0,h/2,i+.5,g).userData.st=1}});
 
-// ---- Signalman head: lens, blue eye, 3 clusters of dark
+// ---- Signalman head: lens, blue eye, 3 clusters of dark plates ----
+function mkHead(){
+ const h=new T.Group(),gm=M(0x55585d,{metalness:.6,roughness:.45}),dk=M(0x2a2d32,{metalness:.5}),rock=M(0x45474b,{roughness:.9,metalness:.2,flatShading:true});
+ const lens=new T.Mesh(new T.CylinderGeometry(.3,.3,.24,32),gm);lens.rotation.x=Math.PI/2;lens.position.z=.1;h.add(lens);
+ const ring=new T.Mesh(new T.TorusGeometry(.3,.05,10,32),dk);ring.position.z=.24;h.add(ring);
+ [[0,.1,0xd8f8ff],[.1,.17,0x59c8ff],[.17,.25,0x1f6aa8]].forEach(([a,b,c])=>{const e=new T.Mesh(a?new T.RingGeometry(a,b,40):new T.CircleGeometry(b,40),new T.MeshBasicMaterial({color:c}));e.position.z=.3;h.add(e)});
+ const nk=new T.Mesh(new T.BoxGeometry(.2,.45,.2),gm);nk.position.set(0,-.3,-.15);h.add(nk);
+ const bk=new T.Mesh(new T.CylinderGeometry(.34,.3,.2,20),dk);bk.rotation.x=Math.PI/2;bk.position.z=-.2;h.add(bk);
+  [130,50].forEach((deg,ci)=>{
+  const pv=new T.Group();pv.rotation.z=(deg-90)*Math.PI/180;h.add(pv);
+  [[0,1],[.5,.72],[-.5,.66]].forEach(([r,k],j)=>{
+   const q=new T.Group();q.rotation.z=r;pv.add(q);
+   const w=k*(1+.15*Math.sin(ci*3+j)),s=new T.Shape();
+   s.moveTo(-.26*w,0);s.lineTo(.24*w,.02);s.lineTo(.34*w,.5*k);s.lineTo(.04*w,.72*k);s.lineTo(-.3*w,.46*k);
+   const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1}),rock);
+   m.position.set(0,.4,-.2-j*.04);m.rotation.x=-.45;q.add(m);const rd=new T.Mesh(new T.BoxGeometry(.09,.5,.07),gm);rd.position.set(0,.28,-.2-j*.04);q.add(rd)})});
+ return h}
 
 // ---- Signalman body ----
 function sig(){
@@ -81,82 +97,95 @@ function sig(){
  const hip=x=>{const p=new T.Group();p.position.set(x,1.05,0);box(.28,1.05,.32,coat,0,-.52,0,p);box(.3,.12,.46,dark,0,-1.04,.06,p);body.add(p);return p};
  const L2=hip(-.2),R2=hip(.2);
  box(.78,1.0,.44,coat,0,1.55,0,body);box(.84,.78,.48,coat,0,.95,0,body);
-  box(.3,.62,.05,shirt,0,1.78,.23,body);
- [-1,1].forEach(k=>{const l=box(.2,.7,.06,coat,k*.19,1.75,.245,body);l.rotation.z=-k*.22});
- box(.09,.58,.04,dark,0,1.74,.27,body);
- box(.34,.1,.2,shirt,0,2.1,0,body);box(.1,.3,.1,dark,0,2.25,0,body);
+  const flat=(pts,m,z)=>{const o=new T.Mesh(new T.ShapeGeometry(new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y)))),m);o.position.z=z;body.add(o)};
+ flat([[-.2,2.06],[0,1.4],[.2,2.06]],shirt,.226);
+ flat([[-.045,2.04],[.045,2.04],[.05,1.6],[0,1.43],[-.05,1.6]],dark,.234);
+ const lapel=M(0x23272e,{roughness:.9,metalness:0});
+ [-1,1].forEach(k=>{box(.07,.7,.03,lapel,k*.137,1.73,.232,body).rotation.z=-k*.294});
+ box(.22,.1,.2,shirt,0,2.1,0,body);box(.1,.3,.1,dark,0,2.25,0,body);
  const arm=x=>{const p=new T.Group();p.position.set(x,2.0,0);box(.24,.95,.28,coat,0,-.45,0,p);box(.26,.08,.3,shirt,0,-.93,0,p);box(.2,.26,.22,dark,0,-1.05,0,p);body.add(p);return p};
  const AL=arm(-.52),AR=arm(.52);
  const head=mkHead();head.scale.setScalar(.75);head.position.y=2.6;body.add(head);
- return{g,L:L2,R:R2,AL,AR,body,t:0}}
+ return{g,L:L2,R:R2,AL,AR,head,body,t:0}}
 const lp=(o,v,k)=>{o.rotation.x+=(v-o.rotation.x)*k};
 function anim(s,dt,sp,air){
- s.t+=dt*(6+sp*9);const k=Math.min(1,dt*14),w=Math.sin(s.t)*Math.min(sp,1)*.8;
- s.body.rotation.x+=((air?.08:.1*Math.min(sp,1))-s.body.rotation.x)*k;
+ s.t+=dt*(4+sp*6);const k=Math.min(1,dt*14),w=Math.sin(s.t)*Math.min(sp,1)*1.15;
+ s.body.rotation.x+=((air?.08:.22*Math.min(sp,1))-s.body.rotation.x)*k;
  if(air){lp(s.L,.7,k);lp(s.R,-.3,k);lp(s.AL,-.2,k);lp(s.AR,.2,k);s.body.position.y*=.8;return}
  lp(s.L,w,k);lp(s.R,-w,k);lp(s.AL,-w*.8,k);lp(s.AR,w*.8,k);
  s.body.position.y=Math.abs(Math.sin(s.t))*.07*Math.min(sp,1)}
 
-// ---- Hitboxes: every mesh of the room gets one ----
+// ---- Hitboxes: every static mesh gets its own box; stairs act as one smooth ramp ----
 scene.updateMatrixWorld(true);
-const CAMS=[],BOXES=[];
-scene.traverse(o=>{if(!o.isMesh)return;if(!o.userData.stair)CAMS.push(o);BOXES.push(new T.Box3().setFromObject(o))});
-// player: a cylinder around the whole body (head plates, hands and feet in every pose)
-const RAD=1.15,HT=3.56,STEP=.7;
-const hits=(b,x,z)=>{const dx=x-Math.max(b.min.x,Math.min(x,b.max.x)),dz=z-Math.max(b.min.z,Math.min(z,b.max.z));return dx*dx+dz*dz<RAD*RAD};
-function surf(x,z,y){let h=0;for(const b of BOXES)if(b.max.y<=y+STEP&&b.max.y>h&&hits(b,x,z))h=b.max.y;return h}
-const blocked=(x,z,y)=>BOXES.some(b=>b.max.y>y+STEP&&b.min.y<y+HT&&hits(b,x,z));
+const SOLID=[];scene.traverse(o=>{if(o.isMesh&&!o.userData.st)SOLID.push(o)});
+const BOX=SOLID.map(o=>new T.Box3().setFromObject(o));
+// player cylinder: covers head plates, swinging arms and legs
+const RAD=1.3,HGT=3.6;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ramp=t=>clamp(5*t+1,0,TOP);
+const stair=(s,x,z)=>{const dx=x-s.sx,dz=z-s.sz;return{t:(dx*s.ox+dz*s.oz)/10,u:-dx*s.oz+dz*s.ox}};
+const touches=(b,x,z)=>Math.hypot(x-clamp(x,b.min.x,b.max.x),z-clamp(z,b.min.z,b.max.z))<RAD;
+function blocked(x,z,y){
+ const step=pl.gr?.7:.05;
+ if(BOX.some(b=>b.max.y>y+step&&b.min.y<y+HGT-.01&&touches(b,x,z)))return true;
+ return ST.some(s=>{const n=near(s,x,z);return n.d<RAD&&n.h>y+step})}
+function near(s,x,z){const q=stair(s,x,z),t=clamp(q.t,-.2,1),u=clamp(q.u,-3,3);
+ return{d:Math.hypot((q.t-t)*10,q.u-u),h:ramp(t)}}
+function surf(x,z,y,step){let g=0;
+ for(const b of BOX)if(b.max.y>g&&b.max.y<=y+step&&touches(b,x,z))g=b.max.y;
+ for(const s of ST){const n=near(s,x,z);if(n.d<RAD&&n.h<=y+step&&n.h>g)g=n.h}
+ return g}
 
 // ---- Player and controls ----
-const P=sig();scene.add(P.g);const p=new T.Vector3();
+const P=sig();scene.add(P.g);
 const pl={vy:0,gr:true,face:0};
-let yaw=Math.PI/2,pitch=.4,mv={x:0,y:0},jumpReq=false;const DIST=9;
+let camY=0,yaw=Math.PI/2,pitch=.4,mv={x:0,y:0},jumpReq=false;const DIST=9;
 const keys={};
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='Space')jumpReq=true});addEventListener('keyup',e=>keys[e.code]=0);
 let drag=false;app.addEventListener('mousedown',()=>drag=true);addEventListener('mouseup',()=>drag=false);
-addEventListener('mousemove',e=>{if(drag){yaw-=e.movementX*.006;pitch=Math.min(1.3,Math.max(-.3,pitch+e.movementY*.005))}});
+addEventListener('mousemove',e=>{if(drag){yaw-=e.movementX*.006;pitch=clamp(pitch+e.movementY*.005,-.3,1.3)}});
 const tc={},jb=document.getElementById('jump');
-jb.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();jumpReq=true},{passive:false});
-document.addEventListener('touchstart',e=>{for(const t of e.changedTouches){const q=L(t);tc[t.identifier]={sx:q.x,sy:q.y,px:q.x,py:q.y,role:q.x<W*.45?'m':'l'}}e.preventDefault()},{passive:false});
+jb.addEventListener('touchstart',e=>{e.preventDefault();jumpReq=true},{passive:false});
+document.addEventListener('touchstart',e=>{for(const t of e.changedTouches){const q=L(t);tc[t.identifier]={sx:q.x,sy:q.y,x:q.x,y:q.y,px:q.x,py:q.y,role:q.x<W*.45?'m':'l'}}e.preventDefault()},{passive:false});
 document.addEventListener('touchmove',e=>{
- for(const t of e.changedTouches){const c=tc[t.identifier];if(!c)continue;const q=L(t);
-  if(c.role=='m'){const jx=(q.x-c.sx)/55,jy=(q.y-c.sy)/55,l=Math.hypot(jx,jy);mv=l<.15?{x:0,y:0}:{x:jx/Math.max(1,l),y:jy/Math.max(1,l)}}
-  else{yaw-=(q.x-c.px)*.006;pitch=Math.min(1.3,Math.max(-.3,pitch+(q.y-c.py)*.005))}
-  c.px=q.x;c.py=q.y}
+ for(const t of e.changedTouches){const c=tc[t.identifier];if(!c)continue;const q=L(t);c.x=q.x;c.y=q.y;
+  if(c.role=='m'){const jx=(c.x-c.sx)/55,jy=(c.y-c.sy)/55,l=Math.hypot(jx,jy);mv=l<.15?{x:0,y:0}:{x:jx/Math.max(1,l),y:jy/Math.max(1,l)}}
+  else{yaw-=(c.x-c.px)*.006;pitch=clamp(pitch+(c.y-c.py)*.005,-.3,1.3)}
+  c.px=c.x;c.py=c.y}
  e.preventDefault()},{passive:false});
 const endT=e=>{for(const t of e.changedTouches){if(tc[t.identifier]&&tc[t.identifier].role=='m')mv={x:0,y:0};delete tc[t.identifier]}};
 document.addEventListener('touchend',endT);document.addEventListener('touchcancel',endT);
 
 // ---- Loop ----
-const clk=new T.Clock(),v3=new T.Vector3(),from=new T.Vector3(),ray=new T.Raycaster();let dist=DIST,vis=0,camY=0;
+const clk=new T.Clock(),v3=new T.Vector3(),from=new T.Vector3(),ray=new T.Raycaster();let dist=DIST;
 function loop(){
  requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05);
  let ix=mv.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=mv.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
  const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
  const sy=Math.sin(yaw),cy=Math.cos(yaw),wx=ix*cy+iy*sy,wz=-ix*sy+iy*cy,spd=Math.min(1,Math.hypot(ix,iy));
- // small substeps; each axis separately, so you slide along walls
- for(let i=0;i<4;i++){
-  const nx=p.x+wx*13.5*dt/4,nz=p.z+wz*13.5*dt/4;
-  if(!blocked(nx,p.z,p.y))p.x=nx;
-  if(!blocked(p.x,nz,p.y))p.z=nz;
-  if(pl.gr){const h=surf(p.x,p.z,p.y);if(h>p.y)p.y=h}}
+ const p=P.g.position;
+ // small sub-steps, each axis separately, so you slide along obstacles
+ for(let i=0;i<3;i++){
+    const nx=clamp(p.x+wx*3*dt,-34.5+RAD,34.5-RAD);if(!blocked(nx,p.z,p.y))p.x=nx;
+    const nz=clamp(p.z+wz*3*dt,-34.5+RAD,34.5-RAD);if(!blocked(p.x,nz,p.y))p.z=nz}
  if(spd>.05){const a=Math.atan2(wx,wz);let da=a-pl.face;da=Math.atan2(Math.sin(da),Math.cos(da));pl.face+=da*Math.min(1,dt*12);P.g.rotation.y=pl.face}
- const gy=surf(p.x,p.z,p.y);
+  const gy=surf(p.x,p.z,p.y,.7);
  if(jumpReq&&pl.gr){pl.vy=9.9;pl.gr=false}jumpReq=false;
- if(pl.gr&&p.y-gy<.6){p.y=gy;pl.vy=0}
+ if(pl.gr&&Math.abs(p.y-gy)<.95){p.y=gy;pl.vy=0}
  else{pl.gr=false;const py=p.y;pl.vy-=22*dt;p.y+=pl.vy*dt;
-  if(pl.vy>0){for(const b of BOXES)if(b.min.y>=py+HT-.01&&p.y+HT>b.min.y&&hits(b,p.x,p.z)){p.y=b.min.y-HT;pl.vy=0}}
-  else{const g2=surf(p.x,p.z,py);if(p.y<=g2){p.y=g2;pl.vy=0;pl.gr=true}}}
+  if(pl.vy>0)for(const b of BOX)if(b.min.y>=py+HGT-.02&&p.y+HGT>b.min.y&&touches(b,p.x,p.z)){p.y=b.min.y-HGT;pl.vy=0}
+    const g2=surf(p.x,p.z,py,.05);if(p.y<=g2&&pl.vy<=0){p.y=g2;pl.vy=0;pl.gr=true}}
  anim(P,dt,spd,!pl.gr);
- // the model and the camera glide over the steps instead of jumping
- vis=pl.gr?vis+(p.y-vis)*Math.min(1,dt*14):p.y;
- camY+=(p.y-camY)*Math.min(1,dt*7);
- P.g.position.set(p.x,vis,p.z);
- const hy=camY+2.5;v3.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
- // camera avoids walls and the bridge, but ignores stair steps
- from.set(p.x,hy,p.z);ray.set(from,v3);ray.far=DIST+.8;const hit=ray.intersectObjects(CAMS)[0];
- const want=hit?Math.max(1.3,hit.distance-.5):DIST;dist+=(want-dist)*Math.min(1,dt*(want<dist?18:4));
- cam.position.copy(from).addScaledVector(v3,dist);cam.position.y=Math.max(.4,cam.position.y);cam.lookAt(p.x,hy-.3,p.z);
+
+ // camera height follows softly, independent of steps
+ camY+=(p.y-camY)*(1-Math.exp(-dt*7));const hy=camY+2.5;
+ v3.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+ // camera comes closer instead of going through walls, bridge or floor (stairs are ignored)
+ from.set(p.x,hy,p.z);ray.set(from,v3);ray.far=DIST+.8;const hit=ray.intersectObjects(SOLID)[0];
+ const want=hit?Math.max(1.3,hit.distance-.5):DIST;dist+=(want-dist)*Math.min(1,dt*(want<dist?18:5));
+ cam.position.copy(from).addScaledVector(v3,dist);
+ let low=.4;for(const s of ST){const q=stair(s,cam.position.x,cam.position.z);if(q.t>=-.2&&q.t<1&&Math.abs(q.u)<3.3)low=Math.max(low,ramp(q.t)+.6)}
+ cam.position.y=Math.max(low,cam.position.y);cam.lookAt(p.x,hy-.3,p.z);
  ren.render(scene,cam)}
 loop();
 </script>

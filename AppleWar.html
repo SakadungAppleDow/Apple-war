@@ -194,14 +194,13 @@ function shopIcon(){const g=new T.Group();
  return g}
 
 // Knowledge tree: axe
+// Knowledge tree: leaf
 function axeIcon(){const g=new T.Group();
- mesh(new T.CylinderGeometry(.13,.15,3,10),0x8a5328,g);
- mesh(new T.CylinderGeometry(.17,.17,1,10),0x3b302a,g,0,-.45,0);
- [-.12,0,.12].forEach((x,i)=>mesh(new T.ConeGeometry(.08,.4,5),0xb5763a,g,x,-1.65-i*.05,0).rotation.z=Math.PI);
- const sh=new T.Shape();sh.moveTo(-.45,.8);sh.lineTo(.25,.85);sh.lineTo(1.05,1.25);sh.lineTo(1.2,1.75);sh.lineTo(.6,2);sh.lineTo(-.35,1.6);
- mesh(new T.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:true,bevelSize:.08,bevelThickness:.08,bevelSegments:1}),0x6d735f,g,0,0,-.15);
- [[.9,.5],[1.1,-.5],[1.3,.35]].forEach(([y,r])=>{const t=mesh(new T.TorusGeometry(.3,.035,6,20),0x14161a,g,0,y,0);t.rotation.set(Math.PI/2,r*.7,0)});
- g.rotation.z=.6;return g}
+ const sh=new T.Shape();sh.moveTo(0,-1.3);sh.quadraticCurveTo(1.5,-.2,0,1.6);sh.quadraticCurveTo(-1.5,-.2,0,-1.3);
+ mesh(new T.ShapeGeometry(sh,24),0x8fe05a,g);
+ mesh(new T.BoxGeometry(.09,3,.05),0x2f6b1f,g,0,-.3,.05);
+ [-.6,0,.6].forEach(y=>[-1,1].forEach(k=>{mesh(new T.BoxGeometry(.06,.7,.05),0x2f6b1f,g,k*.23,y+.23,.05).rotation.z=-k*.8}));
+ g.rotation.z=-.6;return g}
 
 function side(list){const d=document.createElement('div');d.className='side';app.appendChild(d);
  list.forEach(([name,make,color])=>{const b=document.createElement('button');b.className='btn';b.style.background=color;b.innerHTML='<img src="'+shot(make())+'">'+name;
